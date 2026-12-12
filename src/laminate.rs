@@ -286,6 +286,64 @@ where
         clipped_interids.into_iter().collect()
     }
 
+    pub fn interpolygons_above(
+        &self,
+        lamina_index: usize,
+        polygon_id: PolygonId,
+    ) -> Vec<PolygonId> {
+        if lamina_index <= 0 {
+            return vec![];
+        }
+
+        self.locate_interpolygons_intersecting_polygon(lamina_index, lamina_index - 1, polygon_id)
+    }
+
+    pub fn interpolygons_below(
+        &self,
+        lamina_index: usize,
+        polygon_id: PolygonId,
+    ) -> Vec<PolygonId> {
+        if lamina_index >= self.interlaminas.len() {
+            return vec![];
+        }
+
+        self.locate_interpolygons_intersecting_polygon(lamina_index, lamina_index, polygon_id)
+    }
+
+    fn locate_interpolygons_intersecting_polygon(
+        &self,
+        lamina_index: usize,
+        interlamina_index: usize,
+        polygon_id: PolygonId,
+    ) -> Vec<PolygonId> {
+        let polygon = self.laminas[lamina_index]
+            .main()
+            .sidings()
+            .last()
+            .unwrap()
+            .minuend()
+            .get(&polygon_id)
+            .unwrap();
+
+        let interlamina = self.interlaminas[interlamina_index].main();
+        let mut located_ids = BTreeSet::new();
+
+        for hit in interlamina
+            .as_ref()
+            .locate_in_envelope_intersecting(rectangle_from_polygon(polygon).envelope())
+        {
+            let hit_interpolygon = interlamina.get(&hit.data).unwrap().clone();
+
+            if P::intersection(polygon.clone(), hit_interpolygon).is_empty() {
+                continue;
+            }
+
+            located_ids.insert(hit.data);
+        }
+
+        located_ids.into_iter().collect()
+    }
+
     pub fn polygons_above(
         &self,
         interlamina_index: usize,
