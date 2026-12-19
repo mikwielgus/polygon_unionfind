@@ -21,14 +21,10 @@ mod polygon_set;
 mod polygon_unionfind;
 mod unionfind;
 
-use numlike::{
-    alg::PofieldKit,
-    convert::{CastFrom, CastInto},
-    limits::Bounds,
-};
+use numlike::{alg::PofieldKit, convert::Cast, limits::Bounds};
 
-pub trait Scalar: PofieldKit + Bounds + CastFrom<i32> + CastInto<i32> {}
-impl<T> Scalar for T where T: PofieldKit + Bounds + CastFrom<i32> + CastInto<i32> {}
+pub trait Scalar: PofieldKit + Bounds + Cast<i32> {}
+impl<T> Scalar for T where T: PofieldKit + Bounds + Cast<i32> {}
 
 pub use bool_ops::{Difference, Intersection, Union};
 pub use combinators::{Inflated, Negated, Paralleled};
