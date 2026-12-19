@@ -22,13 +22,13 @@ mod polygon_unionfind;
 mod unionfind;
 
 use numlike::{
-    alg::PofieldBundle,
+    alg::PofieldKit,
     convert::{CastFrom, CastInto},
-    limits::ExtendedBounds,
+    limits::Bounds,
 };
 
-pub trait Scalar: Clone + ExtendedBounds + PofieldBundle + CastFrom<i32> + CastInto<i32> {}
-impl<T> Scalar for T where T: Clone + ExtendedBounds + PofieldBundle + CastFrom<i32> + CastInto<i32> {}
+pub trait Scalar: PofieldKit + Bounds + CastFrom<i32> + CastInto<i32> {}
+impl<T> Scalar for T where T: PofieldKit + Bounds + CastFrom<i32> + CastInto<i32> {}
 
 pub use bool_ops::{Difference, Intersection, Union};
 pub use combinators::{Inflated, Negated, Paralleled};
