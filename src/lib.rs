@@ -26,7 +26,7 @@ use numlike::{alg::PofieldKit, convert::Cast, limits::Bounds};
 pub trait Scalar: PofieldKit + Bounds + Cast<i32> {}
 impl<T> Scalar for T where T: PofieldKit + Bounds + Cast<i32> {}
 
-pub use bool_ops::{Difference, Intersection, Union};
+pub use bool_ops::{BoolOps, Difference, Intersection, Union};
 pub use combinators::{Inflated, Negated, Paralleled};
 #[cfg(feature = "undoredo")]
 pub use combinators::{RecordingInflated, RecordingNegated, RecordingParalleled};

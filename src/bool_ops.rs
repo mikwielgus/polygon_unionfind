@@ -11,6 +11,9 @@ use crate::{
     polygon::{from_i_overlay_contour, to_i_overlay_shape},
 };
 
+pub trait BoolOps<T>: Union<T> + Intersection<T> + Difference<T> {}
+impl<T: Union<T> + Intersection<T> + Difference<T>> BoolOps<T> for T {}
+
 pub trait Union<T> {
     fn union(subj: T, clip: T) -> Option<T>;
 }
