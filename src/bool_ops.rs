@@ -5,6 +5,7 @@
 use alloc::vec::Vec;
 
 use i_overlay::core::{fill_rule::FillRule, overlay::Overlay, overlay_rule::OverlayRule};
+use numlike::types::Vector2;
 
 use crate::{
     Contours, Polygon, PolygonWithData, Scalar,
@@ -30,7 +31,7 @@ fn overlay_into_single_polygon<K: Scalar, A: Contours<K>, B: Contours<K>>(
     a: &A,
     b: &B,
     overlay_rule: OverlayRule,
-) -> Option<(Vec<[K; 2]>, Vec<Vec<[K; 2]>>)> {
+) -> Option<(Vec<Vector2<K>>, Vec<Vec<Vector2<K>>>)> {
     let shapes = Overlay::from_subj_and_clip(&to_i_overlay_shape(a), &to_i_overlay_shape(b))
         .overlay(overlay_rule, FillRule::EvenOdd);
 
@@ -57,7 +58,7 @@ fn overlay_into_many_polygons<K: Scalar, A: Contours<K>, B: Contours<K>>(
     a: &A,
     b: &B,
     overlay_rule: OverlayRule,
-) -> Option<Vec<(Vec<[K; 2]>, Vec<Vec<[K; 2]>>)>> {
+) -> Option<Vec<(Vec<Vector2<K>>, Vec<Vec<Vector2<K>>>)>> {
     Overlay::from_subj_and_clip(&to_i_overlay_shape(a), &to_i_overlay_shape(b))
         .overlay(overlay_rule, FillRule::EvenOdd)
         .into_iter()

@@ -9,7 +9,7 @@ use macroquad::rand::gen_range;
 use polygon_unionfind::{
     Inflated, LaminateDelta, Negated, Paralleled, PolygonId, PolygonSetHalfDelta,
     PolygonUnionFindHalfDelta, PolygonWithData, RecordingInflated, RecordingLaminate,
-    RecordingNegated, RecordingPolygonSet,
+    RecordingNegated, RecordingPolygonSet, Vector2,
 };
 use undoredo::UndoRedo;
 
@@ -41,7 +41,12 @@ const PERIPHERAL_INFLATION: i32 = 20;
 
 fn frame_polygon() -> DemoPolygon {
     DemoPolygon {
-        exterior: vec![[-2000, -2000], [2000, -2000], [2000, 2000], [-2000, 2000]],
+        exterior: vec![
+            [-2000, -2000].into(),
+            [2000, -2000].into(),
+            [2000, 2000].into(),
+            [-2000, 2000].into(),
+        ],
         interiors: vec![],
         data: (),
     }
@@ -137,10 +142,7 @@ fn random_convex_polygon_at_point(center: [i32; 2], radius: i32, count: usize) -
 
 fn polygon_from_ring_i32(ring: Vec<[i32; 2]>) -> DemoPolygon {
     DemoPolygon {
-        exterior: ring
-            .into_iter()
-            .map(|[x, y]| [i32::from(x), i32::from(y)])
-            .collect(),
+        exterior: ring.into_iter().map(|[x, y]| [x, y].into()).collect(),
         interiors: vec![],
         data: (),
     }
@@ -158,7 +160,7 @@ fn random_polygon_at_screen_click(center: Vec2, zoom: f32, mx: f32, my: f32) -> 
     polygon_from_ring_i32(ring)
 }
 
-fn exterior_centroid(exterior: &[[i32; 2]]) -> Option<[f32; 2]> {
+fn exterior_centroid(exterior: &[Vector2<i32>]) -> Option<[f32; 2]> {
     if exterior.is_empty() {
         return None;
     }
@@ -167,8 +169,8 @@ fn exterior_centroid(exterior: &[[i32; 2]]) -> Option<[f32; 2]> {
     let mut sum_y = 0.0f32;
 
     for vertex in exterior {
-        sum_x += vertex[0] as f32;
-        sum_y += vertex[1] as f32;
+        sum_x += vertex.x as f32;
+        sum_y += vertex.y as f32;
     }
 
     let count = exterior.len() as f32;
@@ -210,7 +212,7 @@ fn draw_polygon_set_lines(
     highlighted_ids: &BTreeSet<usize>,
 ) {
     for (index, polygon) in polygon_set.polygons().as_ref().iter() {
-        let rings: Vec<&[[i32; 2]]> = std::iter::once(polygon.exterior.as_slice())
+        let rings: Vec<&[Vector2<i32>]> = std::iter::once(polygon.exterior.as_slice())
             .chain(polygon.interiors.iter().map(Vec::as_slice))
             .collect();
 
@@ -220,8 +222,8 @@ fn draw_polygon_set_lines(
                 .zip(ring.iter().cycle().skip(1))
                 .take(ring.len())
             {
-                let start = center + vec2(from[0] as f32, -from[1] as f32) * zoom;
-                let end = center + vec2(to[0] as f32, -to[1] as f32) * zoom;
+                let start = center + vec2(from.x as f32, -from.y as f32) * zoom;
+                let end = center + vec2(to.x as f32, -to.y as f32) * zoom;
                 draw_line(start.x, start.y, end.x, end.y, 2.5, color);
             }
         }

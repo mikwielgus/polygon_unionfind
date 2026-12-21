@@ -73,12 +73,12 @@ let mut polygon_unionfind = PolygonUnionFind::<i32, PolygonWithData<i32, &str>>:
 
 let polygon1 = polygon_unionfind.add(PolygonWithData {
     exterior: vec![
-        [0, 0],
-        [3, 0],
-        [4, 2],
-        [3, 4],
-        [0, 4],
-        [-1, 2],
+        [0, 0].into(),
+        [3, 0].into(),
+        [4, 2].into(),
+        [3, 4].into(),
+        [0, 4].into(),
+        [-1, 2].into(),
     ],
     interiors: vec![],
     data: "first",
@@ -86,12 +86,12 @@ let polygon1 = polygon_unionfind.add(PolygonWithData {
 
 let polygon2 = polygon_unionfind.add(PolygonWithData {
     exterior: vec![
-        [2, 0],
-        [5, 0],
-        [6, 2],
-        [5, 4],
-        [2, 4],
-        [1, 2],
+        [2, 0].into(),
+        [5, 0].into(),
+        [6, 2].into(),
+        [5, 4].into(),
+        [2, 4].into(),
+        [1, 2].into(),
     ],
     interiors: vec![],
     data: "second",

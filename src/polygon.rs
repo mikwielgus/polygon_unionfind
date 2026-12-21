@@ -6,20 +6,21 @@ use alloc::vec::Vec;
 use core::{iter::Map, slice::Iter};
 use i_overlay::i_float::int::point::IntPoint;
 use numlike::convert::{CastFrom, CastInto};
+use numlike::types::Vector2;
 use rstared::{AABB, Envelope, primitives::Rectangle};
 
 use crate::Scalar;
 
 pub trait Contours<K> {
-    type ContourIter<'a>: Iterator<Item = &'a [[K; 2]]>
+    type ContourIter<'a>: Iterator<Item = &'a [Vector2<K>]>
     where
         Self: 'a,
         K: 'a;
 
-    fn exterior(&self) -> &[[K; 2]];
+    fn exterior(&self) -> &[Vector2<K>];
     fn interiors<'a>(&'a self) -> Self::ContourIter<'a>;
 
-    fn contours<'a>(&'a self) -> impl Iterator<Item = &'a [[K; 2]]> + 'a
+    fn contours<'a>(&'a self) -> impl Iterator<Item = &'a [Vector2<K>]> + 'a
     where
         K: 'a,
     {
@@ -27,26 +28,28 @@ pub trait Contours<K> {
     }
 }
 
-pub(crate) fn rectangle_from_polygon<K: Scalar, P: Contours<K>>(polygon: &P) -> Rectangle<[K; 2]> {
+pub(crate) fn rectangle_from_polygon<K: Scalar, P: Contours<K>>(
+    polygon: &P,
+) -> Rectangle<Vector2<K>> {
     Rectangle::from_aabb(
         polygon
             .exterior()
             .iter()
             .fold(AABB::new_empty(), |aabb, vertex| {
-                aabb.merged(&AABB::from_point([vertex[0].clone(), vertex[1].clone()]))
+                aabb.merged(&AABB::from_point(vertex.clone()))
             }),
     )
 }
 
-pub(crate) fn from_i_overlay_contour<K: CastFrom<i32>>(ring: &[IntPoint]) -> Vec<[K; 2]> {
+pub(crate) fn from_i_overlay_contour<K: CastFrom<i32>>(ring: &[IntPoint]) -> Vec<Vector2<K>> {
     ring.iter()
-        .map(|vertex| [K::cast_from(vertex.x), K::cast_from(vertex.y)])
+        .map(|vertex| [K::cast_from(vertex.x), K::cast_from(vertex.y)].into())
         .collect()
 }
 
-pub(crate) fn to_i_overlay_ring<K: Clone + CastInto<i32>>(ring: &[[K; 2]]) -> Vec<IntPoint> {
+pub(crate) fn to_i_overlay_ring<K: Clone + CastInto<i32>>(ring: &[Vector2<K>]) -> Vec<IntPoint> {
     ring.iter()
-        .map(|vertex| IntPoint::new(vertex[0].clone().cast_into(), vertex[1].clone().cast_into()))
+        .map(|vertex| IntPoint::new(vertex.x.clone().cast_into(), vertex.y.clone().cast_into()))
         .collect()
 }
 
@@ -81,18 +84,18 @@ impl PolygonId {
 #[derive(Clone, Debug)]
 pub struct Polygon<K> {
     /// Polygon boundary.
-    pub exterior: Vec<[K; 2]>,
+    pub exterior: Vec<Vector2<K>>,
     /// Polygon interior rings.
-    pub interiors: Vec<Vec<[K; 2]>>,
+    pub interiors: Vec<Vec<Vector2<K>>>,
 }
 
 impl<K> Contours<K> for Polygon<K> {
     type ContourIter<'a>
-        = Map<Iter<'a, Vec<[K; 2]>>, fn(&'a Vec<[K; 2]>) -> &'a [[K; 2]]>
+        = Map<Iter<'a, Vec<Vector2<K>>>, fn(&'a Vec<Vector2<K>>) -> &'a [Vector2<K>]>
     where
         K: 'a;
 
-    fn exterior(&self) -> &[[K; 2]] {
+    fn exterior(&self) -> &[Vector2<K>] {
         self.exterior.as_slice()
     }
 
@@ -104,21 +107,21 @@ impl<K> Contours<K> for Polygon<K> {
 #[derive(Clone, Debug)]
 pub struct PolygonWithData<K, W = ()> {
     /// Polygon boundary.
-    pub exterior: Vec<[K; 2]>,
+    pub exterior: Vec<Vector2<K>>,
     /// Polygon interior rings.
-    pub interiors: Vec<Vec<[K; 2]>>,
+    pub interiors: Vec<Vec<Vector2<K>>>,
     /// User-defined payload for this polygon.
     pub data: W,
 }
 
 impl<K, W> Contours<K> for PolygonWithData<K, W> {
     type ContourIter<'a>
-        = Map<Iter<'a, Vec<[K; 2]>>, fn(&'a Vec<[K; 2]>) -> &'a [[K; 2]]>
+        = Map<Iter<'a, Vec<Vector2<K>>>, fn(&'a Vec<Vector2<K>>) -> &'a [Vector2<K>]>
     where
         K: 'a,
         W: 'a;
 
-    fn exterior(&self) -> &[[K; 2]] {
+    fn exterior(&self) -> &[Vector2<K>] {
         self.exterior.as_slice()
     }
 

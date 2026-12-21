@@ -7,6 +7,8 @@ use core::marker::PhantomData;
 
 #[cfg(feature = "undoredo")]
 use alloc::collections::BTreeMap;
+use numlike::types::Vector2;
+
 use maplike::{
     abc::{Container, Keyed},
     iter::IntoIter,
@@ -30,7 +32,7 @@ pub struct PolygonUnionFind<
     K,
     P = Polygon<K>,
     PC = Vec<P>,
-    PR = RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>,
+    PR = RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>,
     UFPC = Vec<usize>,
     UFRC = Vec<usize>,
 > {
@@ -92,12 +94,12 @@ impl<
     }
 }
 
-impl<K: Scalar, P, PC, PR: AsRef<RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>>, UFPC, UFRC>
-    AsRef<RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>>
+impl<K: Scalar, P, PC, PR: AsRef<RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>>, UFPC, UFRC>
+    AsRef<RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>>
     for PolygonUnionFind<K, P, PC, PR, UFPC, UFRC>
 {
     #[inline]
-    fn as_ref(&self) -> &RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>> {
+    fn as_ref(&self) -> &RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>> {
         self.rtree().as_ref()
     }
 }
@@ -166,9 +168,9 @@ impl<
     K: Scalar,
     P: Clone + Contours<K> + Union<P>,
     PC: Get<usize, Value = P> + Push<usize> + Set<usize>,
-    PR: AsRef<RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>>
-        + Insert<GeomWithData<Rectangle<[K; 2]>, PolygonId>, Value = ()>
-        + Remove<GeomWithData<Rectangle<[K; 2]>, PolygonId>>,
+    PR: AsRef<RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>>
+        + Insert<GeomWithData<Rectangle<Vector2<K>>, PolygonId>, Value = ()>
+        + Remove<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>,
     UFPC: Get<usize, Value = usize> + Push<usize> + Set<usize>,
     UFRC: Get<usize, Value = usize> + Push<usize> + Set<usize>,
 > Add<P> for PolygonUnionFind<K, P, PC, PR, UFPC, UFRC>
@@ -184,9 +186,9 @@ impl<
     K: Scalar,
     P: Clone + Contours<K> + Union<P>,
     PC: Get<usize, Value = P> + Push<usize> + Set<usize>,
-    PR: AsRef<RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>>
-        + Insert<GeomWithData<Rectangle<[K; 2]>, PolygonId>, Value = ()>
-        + Remove<GeomWithData<Rectangle<[K; 2]>, PolygonId>>,
+    PR: AsRef<RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>>
+        + Insert<GeomWithData<Rectangle<Vector2<K>>, PolygonId>, Value = ()>
+        + Remove<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>,
     UFPC: Get<usize, Value = usize> + Push<usize> + Set<usize>,
     UFRC: Get<usize, Value = usize> + Push<usize> + Set<usize>,
 > PolygonUnionFind<K, P, PC, PR, UFPC, UFRC>
@@ -321,7 +323,7 @@ pub type RecordingPolygonUnionFind<K, P = Polygon<K>> = PolygonUnionFind<
     K,
     P,
     Recorder<Vec<P>, BTreeMap<usize, P>>,
-    Recorder<RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>>,
+    Recorder<RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>>,
     Recorder<Vec<usize>>,
     Recorder<Vec<usize>>,
 >;
@@ -332,7 +334,7 @@ pub type PolygonUnionFindHalfDelta<K, P = Polygon<K>> = PolygonUnionFind<
     K,
     P,
     BTreeMap<usize, P>,
-    BTreeMap<GeomWithData<Rectangle<[K; 2]>, PolygonId>, ()>,
+    BTreeMap<GeomWithData<Rectangle<Vector2<K>>, PolygonId>, ()>,
     BTreeMap<usize, usize>,
     BTreeMap<usize, usize>,
 >;

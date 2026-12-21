@@ -6,6 +6,7 @@ use alloc::collections::BTreeSet;
 use alloc::{vec, vec::Vec};
 use core::marker::PhantomData;
 use maplike::ops::Get;
+use numlike::types::Vector2;
 
 use rstared::primitives::{GeomWithData, Rectangle};
 use rstared::{RTree, RTreeObject};
@@ -146,8 +147,8 @@ impl<K, P, M, SI, PS> Laminate<K, P, Paralleled<Paralleled<Negated<M, SI>>>, Par
 where
     K: Scalar + Ord,
     P: Clone + Contours<K> + Inflate<K> + Union<P> + Difference<P> + Intersection<P>,
-    M: AsRef<RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>> + Get<PolygonId, Value = P>,
-    PS: AsRef<RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>> + Get<PolygonId, Value = P>,
+    M: AsRef<RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>> + Get<PolygonId, Value = P>,
+    PS: AsRef<RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>> + Get<PolygonId, Value = P>,
     Paralleled<Paralleled<Negated<M, SI>>>: Add<
             P,
             Output = (

@@ -7,7 +7,7 @@
 
 use macroquad::prelude::*;
 use macroquad::rand::gen_range;
-use polygon_unionfind::{PolygonSetDelta, PolygonWithData, RecordingPolygonSet};
+use polygon_unionfind::{PolygonSetDelta, PolygonWithData, RecordingPolygonSet, Vector2};
 use undoredo::UndoRedo;
 
 /// Monotone-chain convex hull; returns vertices in counter-clockwise order.
@@ -69,10 +69,7 @@ fn random_convex_polygon_at_point(center: [i32; 2], radius: i32, count: usize) -
 
 fn polygon_from_ring_i32(ring: Vec<[i32; 2]>) -> PolygonWithData<i32, ()> {
     PolygonWithData {
-        exterior: ring
-            .into_iter()
-            .map(|[x, y]| [i32::from(x), i32::from(y)])
-            .collect(),
+        exterior: ring.into_iter().map(|[x, y]| [x, y].into()).collect(),
         interiors: vec![],
         data: (),
     }
@@ -223,8 +220,12 @@ async fn main() {
         }
 
         for geom_with_data in polygon_set.rtree().as_ref().iter() {
-            let [bbox_min_x, bbox_min_y] = geom_with_data.geom().lower();
-            let [bbox_max_x, bbox_max_y] = geom_with_data.geom().upper();
+            let bbox_min = geom_with_data.geom().lower();
+            let bbox_max = geom_with_data.geom().upper();
+            let bbox_min_x = bbox_min.x;
+            let bbox_min_y = bbox_min.y;
+            let bbox_max_x = bbox_max.x;
+            let bbox_max_y = bbox_max.y;
 
             let bbox_origin = center + vec2(bbox_min_x as f32, -bbox_max_y as f32) * zoom;
             let bbox_width = (bbox_max_x as f32 - bbox_min_x as f32) * zoom;
@@ -242,7 +243,7 @@ async fn main() {
         for (i, (_index, polygon)) in polygon_set.polygons().as_ref().iter().enumerate() {
             let colors = [RED, GREEN, BLUE, SKYBLUE, MAGENTA, YELLOW];
             let color = colors[i % colors.len()];
-            let rings: Vec<&[[i32; 2]]> = std::iter::once(polygon.exterior.as_slice())
+            let rings: Vec<&[Vector2<i32>]> = std::iter::once(polygon.exterior.as_slice())
                 .chain(polygon.interiors.iter().map(Vec::as_slice))
                 .collect();
             for ring in rings.iter().copied() {
@@ -252,8 +253,8 @@ async fn main() {
                     .take(ring.len())
                 {
                     let (from, to) = window;
-                    let start = center + vec2(from[0] as f32, -from[1] as f32) * zoom;
-                    let end = center + vec2(to[0] as f32, -to[1] as f32) * zoom;
+                    let start = center + vec2(from.x as f32, -from.y as f32) * zoom;
+                    let end = center + vec2(to.x as f32, -to.y as f32) * zoom;
                     draw_line(start.x, start.y, end.x, end.y, 3.0, color);
                 }
             }

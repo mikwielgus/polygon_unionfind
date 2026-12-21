@@ -5,6 +5,8 @@
 use alloc::vec::Vec;
 use core::marker::PhantomData;
 
+use numlike::types::Vector2;
+
 use maplike::{
     abc::{Container, Keyed},
     ops::{Get, Insert, Push, Remove, Set},
@@ -31,7 +33,7 @@ pub struct PolygonSet<
     K,
     P = Polygon<K>,
     PC = StableVec<P>,
-    PR = RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>,
+    PR = RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>,
 > {
     polygons: PC,
     rtree: PR,
@@ -70,11 +72,11 @@ impl<
     K: Scalar,
     P,
     PC: Get<usize, Value = P>,
-    PR: AsRef<RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>>,
-> AsRef<RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>> for PolygonSet<K, P, PC, PR>
+    PR: AsRef<RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>>,
+> AsRef<RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>> for PolygonSet<K, P, PC, PR>
 {
     #[inline]
-    fn as_ref(&self) -> &RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>> {
+    fn as_ref(&self) -> &RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>> {
         self.rtree().as_ref()
     }
 }
@@ -103,9 +105,9 @@ impl<
     K: Scalar,
     P: Clone + Contours<K> + Union<P>,
     PC: Get<usize, Value = P> + Push<usize> + Remove<usize> + Set<usize>,
-    PR: AsRef<RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>>
-        + Insert<GeomWithData<Rectangle<[K; 2]>, PolygonId>, Value = ()>
-        + Remove<GeomWithData<Rectangle<[K; 2]>, PolygonId>>,
+    PR: AsRef<RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>>
+        + Insert<GeomWithData<Rectangle<Vector2<K>>, PolygonId>, Value = ()>
+        + Remove<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>,
 > Add<P> for PolygonSet<K, P, PC, PR>
 {
     type Output = PolygonId;
@@ -119,9 +121,9 @@ impl<
     K: Scalar,
     P: Clone + Contours<K> + Union<P>,
     PC: Get<usize, Value = P> + Push<usize> + Remove<usize> + Set<usize>,
-    PR: AsRef<RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>>
-        + Insert<GeomWithData<Rectangle<[K; 2]>, PolygonId>, Value = ()>
-        + Remove<GeomWithData<Rectangle<[K; 2]>, PolygonId>>,
+    PR: AsRef<RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>>
+        + Insert<GeomWithData<Rectangle<Vector2<K>>, PolygonId>, Value = ()>
+        + Remove<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>,
 > PolygonSet<K, P, PC, PR>
 {
     pub fn add(&mut self, polygon: P) -> PolygonId {
@@ -174,9 +176,9 @@ impl<
     K: Scalar,
     P: Clone + Contours<K> + Difference<P>,
     PC: Get<usize, Value = P> + Push<usize> + Remove<usize> + Set<usize>,
-    PR: AsRef<RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>>
-        + Insert<GeomWithData<Rectangle<[K; 2]>, PolygonId>, Value = ()>
-        + Remove<GeomWithData<Rectangle<[K; 2]>, PolygonId>>,
+    PR: AsRef<RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>>
+        + Insert<GeomWithData<Rectangle<Vector2<K>>, PolygonId>, Value = ()>
+        + Remove<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>,
 > Sub<P> for PolygonSet<K, P, PC, PR>
 {
     type Output = (Vec<PolygonId>, Vec<P>);
@@ -190,9 +192,9 @@ impl<
     K: Scalar,
     P: Clone + Contours<K> + Difference<P>,
     PC: Get<usize, Value = P> + Push<usize> + Remove<usize> + Set<usize>,
-    PR: AsRef<RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>>
-        + Insert<GeomWithData<Rectangle<[K; 2]>, PolygonId>, Value = ()>
-        + Remove<GeomWithData<Rectangle<[K; 2]>, PolygonId>>,
+    PR: AsRef<RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>>
+        + Insert<GeomWithData<Rectangle<Vector2<K>>, PolygonId>, Value = ()>
+        + Remove<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>,
 > PolygonSet<K, P, PC, PR>
 {
     pub fn sub(&mut self, polygon: P) -> (Vec<PolygonId>, Vec<P>) {
@@ -244,9 +246,9 @@ impl<
     K: Scalar,
     P: Clone + Contours<K> + Intersection<P>,
     PC: Get<usize, Value = P> + Push<usize> + Remove<usize> + Set<usize>,
-    PR: AsRef<RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>>
-        + Insert<GeomWithData<Rectangle<[K; 2]>, PolygonId>, Value = ()>
-        + Remove<GeomWithData<Rectangle<[K; 2]>, PolygonId>>,
+    PR: AsRef<RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>>
+        + Insert<GeomWithData<Rectangle<Vector2<K>>, PolygonId>, Value = ()>
+        + Remove<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>,
 > Clip<P> for PolygonSet<K, P, PC, PR>
 {
     type Output = Vec<PolygonId>;
@@ -260,9 +262,9 @@ impl<
     K: Scalar,
     P: Clone + Contours<K> + Intersection<P>,
     PC: Get<usize, Value = P> + Push<usize> + Remove<usize> + Set<usize>,
-    PR: AsRef<RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>>
-        + Insert<GeomWithData<Rectangle<[K; 2]>, PolygonId>, Value = ()>
-        + Remove<GeomWithData<Rectangle<[K; 2]>, PolygonId>>,
+    PR: AsRef<RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>>
+        + Insert<GeomWithData<Rectangle<Vector2<K>>, PolygonId>, Value = ()>
+        + Remove<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>,
 > PolygonSet<K, P, PC, PR>
 {
     pub fn clip(&mut self, polygon: P) -> Vec<PolygonId> {
@@ -321,9 +323,9 @@ impl<
     K: Scalar,
     P: Clone + Contours<K>,
     PC,
-    PR: AsRef<RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>>
-        + Insert<GeomWithData<Rectangle<[K; 2]>, PolygonId>, Value = ()>
-        + Remove<GeomWithData<Rectangle<[K; 2]>, PolygonId>>,
+    PR: AsRef<RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>>
+        + Insert<GeomWithData<Rectangle<Vector2<K>>, PolygonId>, Value = ()>
+        + Remove<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>,
 > PolygonSet<K, P, PC, PR>
 {
     fn remove_polygon_from_rtree(&mut self, polygon_id: PolygonId) {
@@ -351,13 +353,17 @@ pub type RecordingPolygonSet<K, P = Polygon<K>> = PolygonSet<
     K,
     P,
     Recorder<StableVec<P>, BTreeMap<usize, P>>,
-    Recorder<RTree<GeomWithData<Rectangle<[K; 2]>, PolygonId>>>,
+    Recorder<RTree<GeomWithData<Rectangle<Vector2<K>>, PolygonId>>>,
 >;
 
 #[cfg(feature = "undoredo")]
 /// Half-delta of `PolygonSet`.
-pub type PolygonSetHalfDelta<K, P = Polygon<K>> =
-    PolygonSet<K, P, BTreeMap<usize, P>, BTreeMap<GeomWithData<Rectangle<[K; 2]>, PolygonId>, ()>>;
+pub type PolygonSetHalfDelta<K, P = Polygon<K>> = PolygonSet<
+    K,
+    P,
+    BTreeMap<usize, P>,
+    BTreeMap<GeomWithData<Rectangle<Vector2<K>>, PolygonId>, ()>,
+>;
 
 #[cfg(feature = "undoredo")]
 /// Delta of `PolygonSet` for delta-based Undo/Redo.

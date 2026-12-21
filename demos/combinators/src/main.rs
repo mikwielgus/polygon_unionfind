@@ -9,7 +9,7 @@ use macroquad::rand::gen_range;
 use polygon_unionfind::{
     Inflated, LaminateDelta, Negated, Paralleled, PolygonSetHalfDelta, PolygonUnionFindHalfDelta,
     PolygonWithData, RecordingInflated, RecordingLaminate, RecordingNegated, RecordingPolygonSet,
-    RecordingPolygonUnionFind,
+    RecordingPolygonUnionFind, Vector2,
 };
 use undoredo::UndoRedo;
 
@@ -44,7 +44,12 @@ impl Layers {
         let new_negated = |offset| {
             let mut minuend: RecordingPolygonSet<i32, DemoPolygon> = RecordingPolygonSet::new();
             let _ = minuend.add(DemoPolygon {
-                exterior: vec![[-2000, -2000], [2000, -2000], [2000, 2000], [-2000, 2000]],
+                exterior: vec![
+                    [-2000, -2000].into(),
+                    [2000, -2000].into(),
+                    [2000, 2000].into(),
+                    [-2000, 2000].into(),
+                ],
                 interiors: vec![],
                 data: (),
             });
@@ -179,10 +184,7 @@ fn random_convex_polygon_at_point(center: [i32; 2], radius: i32, count: usize) -
 
 fn polygon_from_ring_i32(ring: Vec<[i32; 2]>) -> DemoPolygon {
     DemoPolygon {
-        exterior: ring
-            .into_iter()
-            .map(|[x, y]| [i32::from(x), i32::from(y)])
-            .collect(),
+        exterior: ring.into_iter().map(|[x, y]| [x, y].into()).collect(),
         interiors: vec![],
         data: (),
     }
@@ -336,8 +338,12 @@ async fn main() {
 
         let polygon_set = layers.top_result();
         for geom_with_data in polygon_set.rtree().as_ref().iter() {
-            let [bbox_min_x, bbox_min_y] = geom_with_data.geom().lower();
-            let [bbox_max_x, bbox_max_y] = geom_with_data.geom().upper();
+            let bbox_min = geom_with_data.geom().lower();
+            let bbox_max = geom_with_data.geom().upper();
+            let bbox_min_x = bbox_min.x;
+            let bbox_min_y = bbox_min.y;
+            let bbox_max_x = bbox_max.x;
+            let bbox_max_y = bbox_max.y;
 
             let bbox_origin = center + vec2(bbox_min_x as f32, -bbox_max_y as f32) * zoom;
             let bbox_width = (bbox_max_x as f32 - bbox_min_x as f32) * zoom;
@@ -354,8 +360,12 @@ async fn main() {
 
         let bottom_set = layers.bottom_result();
         for geom_with_data in bottom_set.rtree().as_ref().iter() {
-            let [bbox_min_x, bbox_min_y] = geom_with_data.geom().lower();
-            let [bbox_max_x, bbox_max_y] = geom_with_data.geom().upper();
+            let bbox_min = geom_with_data.geom().lower();
+            let bbox_max = geom_with_data.geom().upper();
+            let bbox_min_x = bbox_min.x;
+            let bbox_min_y = bbox_min.y;
+            let bbox_max_x = bbox_max.x;
+            let bbox_max_y = bbox_max.y;
 
             let bbox_origin = center + vec2(bbox_min_x as f32, -bbox_max_y as f32) * zoom;
             let bbox_width = (bbox_max_x as f32 - bbox_min_x as f32) * zoom;
@@ -373,7 +383,7 @@ async fn main() {
         for (i, (_index, polygon)) in polygon_set.polygons().as_ref().iter().enumerate() {
             let _ = i;
             let color = RED;
-            let rings: Vec<&[[i32; 2]]> = std::iter::once(polygon.exterior.as_slice())
+            let rings: Vec<&[Vector2<i32>]> = std::iter::once(polygon.exterior.as_slice())
                 .chain(polygon.interiors.iter().map(Vec::as_slice))
                 .collect();
             for ring in rings.iter().copied() {
@@ -383,8 +393,8 @@ async fn main() {
                     .take(ring.len())
                 {
                     let (from, to) = window;
-                    let start = center + vec2(from[0] as f32, -from[1] as f32) * zoom;
-                    let end = center + vec2(to[0] as f32, -to[1] as f32) * zoom;
+                    let start = center + vec2(from.x as f32, -from.y as f32) * zoom;
+                    let end = center + vec2(to.x as f32, -to.y as f32) * zoom;
                     draw_line(start.x, start.y, end.x, end.y, 3.0, color);
                 }
             }
@@ -403,7 +413,7 @@ async fn main() {
             let _ = i;
             let polygon = raw.get(&polygon_id.index()).unwrap();
             let color = dark_color;
-            let rings: Vec<&[[i32; 2]]> = std::iter::once(polygon.exterior.as_slice())
+            let rings: Vec<&[Vector2<i32>]> = std::iter::once(polygon.exterior.as_slice())
                 .chain(polygon.interiors.iter().map(Vec::as_slice))
                 .collect();
             for ring in rings.iter().copied() {
@@ -413,8 +423,8 @@ async fn main() {
                     .take(ring.len())
                 {
                     let (from, to) = window;
-                    let start = center + vec2(from[0] as f32, -from[1] as f32) * zoom;
-                    let end = center + vec2(to[0] as f32, -to[1] as f32) * zoom;
+                    let start = center + vec2(from.x as f32, -from.y as f32) * zoom;
+                    let end = center + vec2(to.x as f32, -to.y as f32) * zoom;
                     draw_line(start.x, start.y, end.x, end.y, 2.0, color);
                 }
             }
@@ -424,7 +434,7 @@ async fn main() {
         for (i, (_index, polygon)) in parallel_set.polygons().as_ref().iter().enumerate() {
             let _ = i;
             let color = ORANGE;
-            let rings: Vec<&[[i32; 2]]> = std::iter::once(polygon.exterior.as_slice())
+            let rings: Vec<&[Vector2<i32>]> = std::iter::once(polygon.exterior.as_slice())
                 .chain(polygon.interiors.iter().map(Vec::as_slice))
                 .collect();
             for ring in rings.iter().copied() {
@@ -434,8 +444,8 @@ async fn main() {
                     .take(ring.len())
                 {
                     let (from, to) = window;
-                    let start = center + vec2(from[0] as f32, -from[1] as f32) * zoom;
-                    let end = center + vec2(to[0] as f32, -to[1] as f32) * zoom;
+                    let start = center + vec2(from.x as f32, -from.y as f32) * zoom;
+                    let end = center + vec2(to.x as f32, -to.y as f32) * zoom;
                     draw_line(start.x, start.y, end.x, end.y, 2.0, color);
                 }
             }
@@ -454,7 +464,7 @@ async fn main() {
             let _ = i;
             let polygon = raw_parallel.get(&polygon_id.index()).unwrap();
             let color = parallel_dark;
-            let rings: Vec<&[[i32; 2]]> = std::iter::once(polygon.exterior.as_slice())
+            let rings: Vec<&[Vector2<i32>]> = std::iter::once(polygon.exterior.as_slice())
                 .chain(polygon.interiors.iter().map(Vec::as_slice))
                 .collect();
             for ring in rings.iter().copied() {
@@ -464,8 +474,8 @@ async fn main() {
                     .take(ring.len())
                 {
                     let (from, to) = window;
-                    let start = center + vec2(from[0] as f32, -from[1] as f32) * zoom;
-                    let end = center + vec2(to[0] as f32, -to[1] as f32) * zoom;
+                    let start = center + vec2(from.x as f32, -from.y as f32) * zoom;
+                    let end = center + vec2(to.x as f32, -to.y as f32) * zoom;
                     draw_line(start.x, start.y, end.x, end.y, 1.5, color);
                 }
             }
@@ -475,7 +485,7 @@ async fn main() {
         for (i, (_index, polygon)) in bottom_set.polygons().as_ref().iter().enumerate() {
             let _ = i;
             let color = bottom_color;
-            let rings: Vec<&[[i32; 2]]> = std::iter::once(polygon.exterior.as_slice())
+            let rings: Vec<&[Vector2<i32>]> = std::iter::once(polygon.exterior.as_slice())
                 .chain(polygon.interiors.iter().map(Vec::as_slice))
                 .collect();
             for ring in rings.iter().copied() {
@@ -485,8 +495,8 @@ async fn main() {
                     .take(ring.len())
                 {
                     let (from, to) = window;
-                    let start = center + vec2(from[0] as f32, -from[1] as f32) * zoom;
-                    let end = center + vec2(to[0] as f32, -to[1] as f32) * zoom;
+                    let start = center + vec2(from.x as f32, -from.y as f32) * zoom;
+                    let end = center + vec2(to.x as f32, -to.y as f32) * zoom;
                     draw_line(start.x, start.y, end.x, end.y, 2.5, color);
                 }
             }
@@ -505,7 +515,7 @@ async fn main() {
             let _ = i;
             let polygon = bottom_raw.get(&polygon_id.index()).unwrap();
             let color = bottom_dark;
-            let rings: Vec<&[[i32; 2]]> = std::iter::once(polygon.exterior.as_slice())
+            let rings: Vec<&[Vector2<i32>]> = std::iter::once(polygon.exterior.as_slice())
                 .chain(polygon.interiors.iter().map(Vec::as_slice))
                 .collect();
             for ring in rings.iter().copied() {
@@ -515,8 +525,8 @@ async fn main() {
                     .take(ring.len())
                 {
                     let (from, to) = window;
-                    let start = center + vec2(from[0] as f32, -from[1] as f32) * zoom;
-                    let end = center + vec2(to[0] as f32, -to[1] as f32) * zoom;
+                    let start = center + vec2(from.x as f32, -from.y as f32) * zoom;
+                    let end = center + vec2(to.x as f32, -to.y as f32) * zoom;
                     draw_line(start.x, start.y, end.x, end.y, 1.5, color);
                 }
             }
@@ -526,7 +536,7 @@ async fn main() {
         for (i, (_index, polygon)) in bottom_parallel_set.polygons().as_ref().iter().enumerate() {
             let _ = i;
             let color = darken(bottom_color, 0.75);
-            let rings: Vec<&[[i32; 2]]> = std::iter::once(polygon.exterior.as_slice())
+            let rings: Vec<&[Vector2<i32>]> = std::iter::once(polygon.exterior.as_slice())
                 .chain(polygon.interiors.iter().map(Vec::as_slice))
                 .collect();
             for ring in rings.iter().copied() {
@@ -536,8 +546,8 @@ async fn main() {
                     .take(ring.len())
                 {
                     let (from, to) = window;
-                    let start = center + vec2(from[0] as f32, -from[1] as f32) * zoom;
-                    let end = center + vec2(to[0] as f32, -to[1] as f32) * zoom;
+                    let start = center + vec2(from.x as f32, -from.y as f32) * zoom;
+                    let end = center + vec2(to.x as f32, -to.y as f32) * zoom;
                     draw_line(start.x, start.y, end.x, end.y, 1.5, color);
                 }
             }
@@ -555,7 +565,7 @@ async fn main() {
             let _ = i;
             let polygon = bottom_parallel_raw.get(&polygon_id.index()).unwrap();
             let color = darken(bottom_color, 0.35);
-            let rings: Vec<&[[i32; 2]]> = std::iter::once(polygon.exterior.as_slice())
+            let rings: Vec<&[Vector2<i32>]> = std::iter::once(polygon.exterior.as_slice())
                 .chain(polygon.interiors.iter().map(Vec::as_slice))
                 .collect();
             for ring in rings.iter().copied() {
@@ -565,8 +575,8 @@ async fn main() {
                     .take(ring.len())
                 {
                     let (from, to) = window;
-                    let start = center + vec2(from[0] as f32, -from[1] as f32) * zoom;
-                    let end = center + vec2(to[0] as f32, -to[1] as f32) * zoom;
+                    let start = center + vec2(from.x as f32, -from.y as f32) * zoom;
+                    let end = center + vec2(to.x as f32, -to.y as f32) * zoom;
                     draw_line(start.x, start.y, end.x, end.y, 1.0, color);
                 }
             }
